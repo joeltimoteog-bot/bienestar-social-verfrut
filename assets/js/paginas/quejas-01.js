@@ -159,7 +159,7 @@
           const estadoBadge = q.resultado === 'Resuelto' ? 'bs-badge-success' : q.resultado === 'Cerrado' ? 'bs-badge-info' : 'bs-badge-warning';
           const _semCol = _sem.n === 'rojo' ? '#dc2626' : _sem.n === 'ambar' ? '#f59e0b' : _sem.n === 'verde' ? '#16a34a' : 'transparent';
           html += '<tr style="--qxsem:' + _semCol + ';' + (q.anulado ? 'opacity:.6;background:#fdf3f3;' : '') + '">' +
-            '<td><strong>#' + q.id + '</strong></td>' +
+            '<td><strong>#' + q.id + '</strong>' + (q.responsable_anterior ? '<br><span title="Responsable anterior: ' + esc(q.responsable_anterior) + ' · Actual: ' + esc(q.responsable_actual || q.created_by || '-') + '" style="display:inline-block;margin-top:3px;font-size:10.5px;font-weight:800;background:#FFEDD5;color:#9A3412;padding:1px 7px;border-radius:999px">Reasignada</span>' : '') + '</td>' +   /* _REASIGNAR_QUEJAS_V1 */
             '<td>' + fecha + '</td>' +
             '<td>' + _qxClasif(q.clasificacion) + '</td>' +
             '<td>' + esc(q.empresa || '-') + '</td>' +
@@ -632,7 +632,9 @@
       document.getElementById('segTitleQ').textContent = 'Seguimientos \u00b7 Hallazgo #' + id;
       document.getElementById('quejaResumen').innerHTML = q
         ? '<div><strong>' + esc(q.clasificacion || 'Hallazgo') + '</strong> \u00b7 ' + esc(q.empresa || '-') + ' \u00b7 ' + esc(q.sector || q.area_texto || '-') + '<br>' +
-          '<small class="bs-text-muted">' + esc(String(q.detalle || '-').slice(0,160)) + '</small></div>'
+          '<small class="bs-text-muted">' + esc(String(q.detalle || '-').slice(0,160)) + '</small>' +
+          (q.responsable_anterior ? '<div style="margin-top:6px;font-size:12.5px;line-height:1.5;background:#FFF7ED;border:1px solid #FED7AA;border-radius:8px;padding:6px 9px">Responsable actual: <b>' + esc(q.responsable_actual || q.created_by || '-') + '</b><br>Responsable anterior: <b>' + esc(q.responsable_anterior) + '</b>' + (q.reasignado_en ? '<br><span class="bs-text-muted">Reasignada el ' + esc(q.reasignado_en) + (q.reasignado_por ? ' por ' + esc(q.reasignado_por) : '') + (q.reasignado_motivo ? ' · ' + esc(q.reasignado_motivo) : '') + '</span>' : '') + '</div>' : '') +   /* _REASIGNAR_QUEJAS_V1 (06-dic-2026) */
+          '</div>'
         : '<small class="bs-text-muted">Hallazgo #' + id + '</small>';
       document.getElementById('segq_fecha').value = new Date().toISOString().split('T')[0];
       document.getElementById('segq_detalle').value = '';
