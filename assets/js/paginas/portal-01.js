@@ -140,8 +140,8 @@
     ];
 
     function modulosVisibles(){
-      const ADMINS = ['jtimoteo','ovilela'];
-      const isAdmin = ADMINS.indexOf((user.usuario || '').toLowerCase()) >= 0 || /admin|geren/i.test((user && user.rol) || '');
+      /* _BS_SOLO_MARCADO_V1 (07-dic-2026): administrador = jtimoteo o la casilla "Administrador" de Acceso a Modulos (bs_admin), no el rol */
+      const isAdmin = String(user.usuario || '').toLowerCase() === 'jtimoteo' || user.esAdminBS === true || (user.permisos_fuente !== 'rrll' && user.esAdminBS === undefined && /admin|geren/i.test((user && user.rol) || ''));
       /* _BS_TODOS_MODULOS_V1 (24-nov-2026): Ficha y Sugerencias se cierran solo si "Acceso a Modulos" trae la casilla apagada (false explicito);
          Expediente usa su casilla propia y, si aun no viene, la de Estadisticas como antes. */
       var P0 = user.permisos || {};
@@ -282,6 +282,7 @@
       pRL.then(function(rl){
         if (rl && rl.ok && rl.fuente === 'rrll') {
           user.permisos = Object.assign({}, rl.permisos || {}); user.permisos_fuente = 'rrll';
+          if (typeof window.bsAlinearRol === 'function') window.bsAlinearRol(user, rl.esAdmin === true);   /* _BS_SOLO_MARCADO_V1 */
           if (rl.esAdmin && !/admin/i.test(user.rol || '')) user.esAdminRL = true;
           try { localStorage.setItem('bienestarSocialAuth', JSON.stringify(user)); } catch(e) {}
           renderModules(); cargarAtrasos();

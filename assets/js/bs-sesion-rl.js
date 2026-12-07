@@ -30,6 +30,16 @@
   function rlToken() { try { return sessionStorage.getItem('rl_token') || ''; } catch (e) { return ''; } }
   function rlUser() { var u = leer('user', true); if (u && u.usuario) return u; var s = leer('rl_session'); return (s && s.user && s.user.usuario) ? s.user : null; }
   function esAdmin(u) { return /admin|geren|coordinador|jef/i.test(String((u && u.rol) || '')) || String((u && u.usuario) || '').toLowerCase() === 'jtimoteo'; }
+  /* _BS_SOLO_MARCADO_V1: en Bienestar es administrador solo quien tiene la casilla "Administrador" (bs_admin) de Acceso a Modulos, o jtimoteo.
+     A los demas se les guarda el rol del RR.LL. aparte (rol_rrll) y en Bienestar quedan como "usuario": asi ninguna pantalla les abre de mas. */
+  function bsAlinearRol(a, esAdminBS) {
+    if (!a) return;
+    var jt = String(a.usuario || '').toLowerCase() === 'jtimoteo';
+    a.esAdminBS = jt || esAdminBS;
+    if (!a.rol_rrll) a.rol_rrll = a.rol || '';
+    a.rol = a.esAdminBS ? (a.rol_rrll || a.rol || 'administrador') : (/admin|geren|coordinador|jef/i.test(a.rol_rrll || '') ? 'usuario' : (a.rol_rrll || a.rol || 'usuario'));
+  }
+  window.bsAlinearRol = bsAlinearRol;
   function edadMs(s) { var t = Date.parse((s && s.loginAt) || ''); return t ? (Date.now() - t) : Infinity; }
 
   try { sessionStorage.removeItem('bs_salio'); } catch (e) {}   /* _BS_AUTO_ENTRADA_V1: ya esta en el portal: la marca de 'cerro sesion' no aplica */
@@ -38,7 +48,7 @@
   var mismo = s && ru && String(s.usuario || '').toLowerCase() === String(ru.usuario || '').toLowerCase();
   if (tk && ru && (!s || !mismo)) {
     s = { usuario: ru.usuario, nombre: ru.nombre || ru.usuario, rol: ru.rol || '', sector: ru.sector || '', empresa: ru.empresa || '',
-      permisos: esAdmin(ru) ? { quejas: true, accidentes: true, hostigamiento: true, subsidios: true, rendiciones: true, panel: true, estadisticas: true } : {},
+      permisos: {},   /* _BS_SOLO_MARCADO_V1 (07-dic-2026): el rol ya no regala modulos; llegan de Acceso a Modulos (Supabase) */
       token: '', rl_token: tk, loginAt: new Date().toISOString(), source: 'rl-sesion-directa' };
     guardarBS(s);
     try { console.log('[_BS_SESION_RL_V1] sesion de Bienestar creada desde la sesion del RR.LL. (' + ru.usuario + ')'); } catch (e) {}
@@ -50,10 +60,13 @@
     fetch(SB, { headers: { Authorization: 'Bearer ' + t } }).then(function (r) { return r.json(); }).then(function (j) {
       if (!j || !j.success) return;
       var a = sesionBS(); if (!a) return;
-      var p = Object.assign({}, a.permisos || {});
+      /* _BS_SOLO_MARCADO_V1: los permisos del RR.LL. REEMPLAZAN a los anteriores (antes solo se sumaban y nunca se quitaba nada) */
+      var p = {};
       if (j.esAdmin) ['quejas', 'accidentes', 'hostigamiento', 'subsidios', 'rendiciones', 'panel', 'estadisticas'].forEach(function (k) { p[k] = true; });
       Object.keys(j.permisos || {}).forEach(function (k) { if (j.permisos[k]) p[k] = true; });
-      a.permisos = p; a.permisosFuente = 'rrll'; guardarBS(a);
+      a.permisos = p; a.permisosFuente = 'rrll'; a.permisos_fuente = 'rrll';
+      bsAlinearRol(a, j.esAdmin === true);
+      guardarBS(a);
     }).catch(function () {});
   }
 
@@ -75,7 +88,7 @@
         clearTimeout(reloj); renovando = false;
         if (d && d.ok && d.user && d.user.token) {
           var b = sesionBS() || {};
-          b.usuario = d.user.usuario || b.usuario; b.nombre = d.user.nombre || b.nombre; b.rol = d.user.rol || b.rol;
+          b.usuario = d.user.usuario || b.usuario; b.nombre = d.user.nombre || b.nombre; b.rol = (b.esAdminBS === false) ? b.rol : (d.user.rol || b.rol);   /* _BS_SOLO_MARCADO_V1 */
           b.permisos = Object.assign({}, d.user.permisos || {}, b.permisosFuente === 'rrll' ? (b.permisos || {}) : {});   /* los del RR.LL. mandan */
           b.token = d.user.token; b.rl_token = t; b.loginAt = new Date().toISOString(); b.source = 'sistema-rl-verfrut';
           guardarBS(b);

@@ -60,5 +60,26 @@
   /* ---- Utilidades de formato (disponibles para módulos nuevos) ---- */
   window.bsSoles = function (n) { return 'S/ ' + (Number(n) || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
   window.bsFecha = function (v) { return v ? (window.bsFechaDMY ? bsFechaDMY(v) : v) : '—'; };
-  window.bsEsAdmin = function (u) { u = u || {}; return /admin|geren/i.test(u.rol || '') || ['jtimoteo', 'ovilela'].indexOf(String(u.usuario || '').toLowerCase()) >= 0; };
+  window.bsEsAdmin = function (u) { u = u || {}; if (u.esAdminBS !== undefined) return u.esAdminBS === true || String(u.usuario || '').toLowerCase() === 'jtimoteo'; return /admin|geren/i.test(u.rol || '') || ['jtimoteo', 'ovilela'].indexOf(String(u.usuario || '').toLowerCase()) >= 0; };   /* _BS_SOLO_MARCADO_V1 */
+  /* _BS_SOLO_MARCADO_V1 (07-dic-2026): si se entra DIRECTO a un modulo con una sesion anterior (sin alinear), se piden los permisos a
+     Supabase (Acceso a Modulos) y la sesion queda como la deja el portal: modulos = casillas; administrador = casilla bs_admin o jtimoteo. */
+  (function () {
+    try {
+      var s = JSON.parse(localStorage.getItem('bienestarSocialAuth') || 'null'); if (!s || !s.usuario || s.esAdminBS !== undefined) return;
+      var tk = ''; try { tk = sessionStorage.getItem('rl_token') || s.rl_token || ''; } catch (e) { tk = s.rl_token || ''; } if (!tk) return;
+      fetch('https://exdjzbfinppzatjyimxn.supabase.co/functions/v1/api/bs/permisos?forceFunctionRegion=sa-east-1', { headers: { Authorization: 'Bearer ' + tk } })
+        .then(function (r) { return r.json(); }).then(function (j) {
+          if (!j || !j.success) return;
+          var a = JSON.parse(localStorage.getItem('bienestarSocialAuth') || 'null'); if (!a || String(a.usuario).toLowerCase() !== String(s.usuario).toLowerCase()) return;
+          var p = {}; Object.keys(j.permisos || {}).forEach(function (k) { if (j.permisos[k]) p[k] = true; });
+          if (j.esAdmin) ['quejas', 'accidentes', 'hostigamiento', 'subsidios', 'rendiciones', 'panel', 'estadisticas'].forEach(function (k) { p[k] = true; });
+          var jt = String(a.usuario || '').toLowerCase() === 'jtimoteo', antes = a.rol;
+          a.permisos = p; a.permisosFuente = 'rrll'; a.permisos_fuente = 'rrll'; a.esAdminBS = jt || j.esAdmin === true;
+          if (!a.rol_rrll) a.rol_rrll = a.rol || '';
+          a.rol = a.esAdminBS ? (a.rol_rrll || a.rol) : (/admin|geren|coordinador|jef/i.test(a.rol_rrll || '') ? 'usuario' : (a.rol_rrll || a.rol));
+          localStorage.setItem('bienestarSocialAuth', JSON.stringify(a));
+          if (a.rol !== antes) location.reload();
+        }).catch(function () {});
+    } catch (e) {}
+  })();
 })();
