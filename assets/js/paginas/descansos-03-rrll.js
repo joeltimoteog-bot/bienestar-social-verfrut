@@ -139,6 +139,8 @@
       p.hidden = bt.getAttribute('data-t') !== 'rrll';
       if (!p.hidden && !D) cargar();
     });
+    /* _BS_PORTAL_PLUS_V1: el portal abre esta pestaña directo con ?tab=rrll */
+    try { if (/[?&]tab=rrll\b/.test(location.search)) setTimeout(function () { b.click(); }, 0); } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
