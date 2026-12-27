@@ -150,7 +150,7 @@
     },
     bs_crearAccidente: async function (p) {
       var r = await guardar('bs_accidentes_casos', 'crear', { datos: p.datos || {} });
-      if (r !== CAE_A_GOOGLE && r.ok) { try { orig('bs_notificarCasoNuevo', { id: r.id, datos: p.datos || {} })['catch'](function () {}); } catch (e) {} }   /* el correo lo sigue mandando Google */
+      /* _BS_AVISOS_V1 (26-dic-2026): ya no se pide correo a Google; el servidor anota el aviso dentro del sistema (campana 📬) */
       if (r !== CAE_A_GOOGLE && r.ok && !r.message) r.message = 'Caso registrado';
       return r;
     },
@@ -296,7 +296,7 @@
       return { ok: true, total_registros: r.items.length, monto_total: total, depositado: { monto: depM, n: nDep }, pendiente: { monto: penM, n: nPen }, porCategoria: cat, porEmpresa: porEmpresa, porResponsable: responsables, tendencia: Object.keys(porMes).sort().map(function (k) { return { periodo: k, monto: porMes[k] }; }), fuente: 'supabase' };
     },
     bs_eliminarRendicion: async function (p) { var r = await guardar('bs_rendiciones', 'eliminar', { id: p.id }); if (r !== CAE_A_GOOGLE && r.ok) r.message = 'Rendición eliminada'; return r; },
-    /* ---- SUGERENCIAS (el correo al administrador lo sigue mandando Google: bs_notificarSugerencia) ---- */
+    /* ---- SUGERENCIAS (_BS_AVISOS_V1 26-dic-2026: el aviso al administrador queda dentro del sistema, ya no por correo de Google) ---- */
     bs_listarSugerencias: async function (p) {
       var r = await edge('tabla', 'GET', null, 'clave=bs_sugerencias'); if (r === CAE_A_GOOGLE) return r; if (!r.ok) return r;
       var f = (p && p.filtros) || p || {}, items = r.cargada === false ? [] : (r.items || []).slice();
@@ -308,7 +308,7 @@
     },
     bs_crearSugerencia: async function (p) {
       var r = await guardar('bs_sugerencias', 'crear', { datos: p.datos || {} });
-      if (r !== CAE_A_GOOGLE && r.ok) { r.message = 'Sugerencia enviada'; try { orig('bs_notificarSugerencia', { id: r.id, datos: p.datos || {} })['catch'](function () {}); } catch (e) {} }
+      if (r !== CAE_A_GOOGLE && r.ok) { r.message = 'Sugerencia enviada'; }   /* _BS_AVISOS_V1: aviso dentro del sistema, sin correo de Google */
       return r;
     },
     bs_actualizarSugerencia: async function (p) { var r = await guardar('bs_sugerencias', 'actualizar', { id: p.id, datos: p.datos || {} }); if (r !== CAE_A_GOOGLE && r.ok) r.message = 'Sugerencia actualizada'; return r; },

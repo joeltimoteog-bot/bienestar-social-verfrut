@@ -841,11 +841,17 @@ function calcularAlertasBienestar(permisos){
  
 // ============================================================
 // CORREOS (GAS MailApp, gratis)
+/* _BS_AVISOS_V1 (26-dic-2026): Bienestar avisa DENTRO del sistema (boton 📬, Supabase). Los correos de Google quedan
+   APAGADOS. Para volver a mandarlos (emergencia): Propiedades del script -> BS_CORREOS = on. */
+function _bsCorreosApagados_() {
+  try { return PropertiesService.getScriptProperties().getProperty('BS_CORREOS') !== 'on'; } catch (e) { return true; }
+}
 // ============================================================
 function _fila(k,v){ return '<tr><td style="padding:4px 12px 4px 0;color:#64748b">'+k+'</td><td style="padding:4px 0;font-weight:600">'+v+'</td></tr>'; }
  
 // (A) Aviso inmediato cuando se registra un accidente
 function _avisarAccidenteRegistrado(datos){
+  if (_bsCorreosApagados_()) return;   /* _BS_AVISOS_V1 (26-dic-2026): los avisos ahora estan dentro del sistema */
   try{
     datos = datos || {};
     var to = (ALERTAS_CONFIG.ADMIN_EMAILS||[]).join(',');
@@ -875,6 +881,7 @@ function _avisarAccidenteRegistrado(datos){
  
 // (B) Resumen diario de vencimientos (lo dispara el trigger diario)
 function enviarResumenDiarioAlertas(){
+  if (_bsCorreosApagados_()) return;   /* _BS_AVISOS_V1 (26-dic-2026): los avisos ahora estan dentro del sistema */
   try{
     var to = (ALERTAS_CONFIG.ADMIN_EMAILS||[]).join(',');
     if(!to || to.indexOf('PON_AQUI')>=0) return;
@@ -1458,6 +1465,7 @@ function bs_actualizarSugerencia(usuario, id, datos) {
  
 // Aviso por correo al admin cuando se registra una sugerencia (reutiliza _fila y ALERTAS_CONFIG).
 function _avisarSugerenciaRegistrada(datos) {
+  if (_bsCorreosApagados_()) return;   /* _BS_AVISOS_V1 (26-dic-2026): los avisos ahora estan dentro del sistema */
   try {
     datos = datos || {};
     var to = (ALERTAS_CONFIG.ADMIN_EMAILS || []).join(',');
@@ -1573,6 +1581,7 @@ function _segParseFecha(v) {
  
 // Revisa BS_Quejas y envia un correo a ADMIN_EMAILS con los seguimientos vencidos / por vencer.
 function bs_alertasSeguimientoQuejas() {
+  if (_bsCorreosApagados_()) return;   /* _BS_AVISOS_V1 (26-dic-2026): los avisos ahora estan dentro del sistema */
   try {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var sh = ss.getSheetByName('BS_Quejas');
