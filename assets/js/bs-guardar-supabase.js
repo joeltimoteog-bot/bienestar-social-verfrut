@@ -342,7 +342,28 @@
     bs_gsActualizar: async function (p) { var c = String((p && p.clave) || ''); if (!MODULO_DE_CLAVE_GS[c]) return { ok: false, message: 'Tabla no permitida: ' + c }; var r = await guardar(c, 'actualizar', { id: p.id, datos: p.datos || {} }); return r === CAE_A_GOOGLE ? SIN_GOOGLE() : r; },
     /* anular / restaurar son genéricos: solo se redirigen si el módulo del registro ya está en Supabase */
     bs_anularRegistro: async function (p) { var c = claveDe(p); if (!(c && activo(p.modulo))) return CAE_A_GOOGLE; var r = await guardar(c, 'anular', { id: p.id, motivo: p.motivo }); return r === CAE_A_GOOGLE && SOLO_SUPABASE.indexOf(p.modulo) >= 0 ? SIN_GOOGLE() : r; },
-    bs_restaurarRegistro: async function (p) { var c = claveDe(p); if (!(c && activo(p.modulo))) return CAE_A_GOOGLE; var r = await guardar(c, 'restaurar', { id: p.id, motivo: p.motivo }); return r === CAE_A_GOOGLE && SOLO_SUPABASE.indexOf(p.modulo) >= 0 ? SIN_GOOGLE() : r; }
+    bs_restaurarRegistro: async function (p) { var c = claveDe(p); if (!(c && activo(p.modulo))) return CAE_A_GOOGLE; var r = await guardar(c, 'restaurar', { id: p.id, motivo: p.motivo }); return r === CAE_A_GOOGLE && SOLO_SUPABASE.indexOf(p.modulo) >= 0 ? SIN_GOOGLE() : r; },
+    /* ---- _BS_SIN_GOOGLE_V1 (26-dic-2026): las últimas lecturas que aún iban a Google ---- */
+    bs_registrarEvento: async function (p) {   /* evento de auditoría -> Edge bs/auditar */
+      var b = p || {}; var r = await edge('auditar', 'POST', { accion: b.accion, modulo: b.modulo, detalle: b.detalle || '', registro_id: b.registro_id });
+      return r;
+    },
+    bs_listarAuditoria: async function () {   /* registro completo (solo quien tiene permiso de auditoría) */
+      var r = await edge('tabla', 'GET', null, 'clave=bs_auditoria'); if (r === CAE_A_GOOGLE || !r.ok) return r;
+      return { ok: true, items: r.items || [], total: (r.items || []).length, fuente: 'supabase' };
+    },
+    bs_listarTodoHistorialAccidentes: async function () {   /* historial de cambios de accidentes = auditoría del módulo */
+      var r = await edge('tabla', 'GET', null, 'clave=bs_auditoria'); if (r === CAE_A_GOOGLE) return r;
+      if (!r.ok) return { ok: true, items: [] };   /* sin permiso de auditoría: el Excel sale sin la hoja Historial */
+      var items = (r.items || []).filter(function (x) { return /accident/i.test(String(x.modulo || '')); })
+        .map(function (x) { return { fecha: x.fecha, usuario: x.usuario, accion: x.accion, id_caso: x.registro_id, detalle: x.detalle }; });
+      return { ok: true, items: items };
+    },
+    bs_clasificacion: async function () {   /* personal activo (total y por empresa) desde el padrón de Supabase */
+      var r = await edge('padron', 'GET'); if (r === CAE_A_GOOGLE || !r.ok) return r;
+      var pe = {}; Object.keys(r.porEmpresa || {}).forEach(function (k) { var v = (r.porEmpresa[k] || {}).vigentes || 0; pe[k] = { prueba: 0, plazoFijo: 0, indeterminado: v, vigentes: v }; });
+      return { ok: true, total: r.vigentes || 0, porEmpresa: pe, fuente: 'supabase', nota: 'Personal vigente del padrón (sin desglose por tipo de contrato).' };
+    },
   };
   var MODULO_DE_ACCION = { bs_listarQuejas: 'quejas', bs_crearQueja: 'quejas', bs_actualizarQueja: 'quejas', bs_listarSeguimientosQueja: 'quejas', bs_crearSeguimientoQueja: 'quejas', bs_cierreMasivoQuejas: 'quejas', bs_listarBuzones: 'quejas',
     bs_listarAccidentes: 'accidentes', bs_crearAccidente: 'accidentes', bs_actualizarAccidente: 'accidentes', bs_listarSeguimientos: 'accidentes', bs_listarTodosSeguimientos: 'accidentes', bs_crearSeguimiento: 'accidentes', bs_importarAccidentes: 'accidentes',

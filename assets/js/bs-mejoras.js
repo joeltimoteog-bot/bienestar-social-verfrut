@@ -61,9 +61,13 @@
       if (!tiene()) bloquear();
     } else {
       // El objeto guardado no trae permisos: consultarlos sin frenar la página
-      fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' },
+      /* _BS_SIN_GOOGLE_V1 (26-dic-2026): con sesión del RR.LL. se leen de Supabase (Acceso a Módulos), no de Google */
+      var rlt = ''; try { rlt = user.rl_token || ''; } catch (eT) {}
+      (rlt ? fetch('https://exdjzbfinppzatjyimxn.supabase.co/functions/v1/api/bs/permisos?forceFunctionRegion=sa-east-1', { headers: { Authorization: 'Bearer ' + rlt } })
+          .then(function (r) { return r.json(); }).then(function (j) { if (!j || !j.success) return null; var p = {}; if (j.esAdmin) ['quejas', 'accidentes', 'hostigamiento', 'subsidios', 'rendiciones', 'panel', 'estadisticas'].forEach(function (k) { p[k] = true; }); Object.keys(j.permisos || {}).forEach(function (k) { if (j.permisos[k]) p[k] = true; }); return { ok: true, permisos: p }; })
+        : fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' },
         body: JSON.stringify({ action: 'bs_permisosUsuario', usuario: user.usuario, token: user.token || '' }) })
-        .then(function (r) { return r.json(); })
+        .then(function (r) { return r.json(); }))
         .then(function (res) {
           if (res && res.ok && res.permisos) {
             user.permisos = res.permisos;
@@ -434,10 +438,14 @@
 
   function initAtrasos() {
     if (!MOD_KEY || !user) return;
-    fetch(API_URL, {
-      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'bs_alertas', token: window.bsToken(), permisos: user.permisos || {} })
-    }).then(function (r) { return r.json(); }).then(function (d) {
+    /* _BS_SIN_GOOGLE_V1 (26-dic-2026): las alertas salen de Supabase (Edge bs/alertas); Google solo si no hay sesión del RR.LL. */
+    function alertasGoogle() {
+      return fetch(API_URL, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'bs_alertas', token: window.bsToken(), permisos: user.permisos || {} })
+      }).then(function (r) { return r.json(); });
+    }
+    ((typeof window.bsResumenRL === 'function' && rlTk()) ? window.bsResumenRL('alertas').catch(function () { return null; }).then(function (d) { return d || alertasGoogle(); }) : alertasGoogle()).then(function (d) {
       if (!d || !d.ok) return;
       ATR = (d.alertas || []).filter(function (a) {
         return (a.estado === 'rojo' || a.estado === 'ambar') &&

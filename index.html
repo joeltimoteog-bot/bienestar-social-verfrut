@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/bs-theme-pro.css">
+  <script src="assets/js/bs-sin-google.js?v=1"></script>  <!-- _BS_SIN_GOOGLE_V1 (26-dic-2026): anota lo que aún va a Google -->
   <script src="assets/js/bs-ui.js"></script>
   <style>
     /* ============================================================
@@ -474,6 +475,46 @@
 
       setLoading(true);
       try {
+        /* _BS_LOGIN_SUPABASE_V1 (26-dic-2026): el ingreso ya no pasa por Google.
+           1) Se valida la contraseña con el Sistema RR.LL. (Supabase).  2) Los permisos salen de "Acceso a Módulos" (Edge bs/permisos).
+           Solo si el usuario NO está configurado en Acceso a Módulos se usa el camino anterior (Google, hoja Usuarios).
+           Apagar: localStorage.bs_login_supabase = 'off'. */
+        let data = null;
+        let usarGoogle = false;
+        try { usarGoogle = localStorage.getItem('bs_login_supabase') === 'off'; } catch (eLs) {}
+        let rcSB = null;
+        if (!usarGoogle && window.rlLoginComun) {
+          rcSB = await window.rlLoginComun(usuario, password);
+          if (rcSB && rcSB.ok && rcSB.token) {
+            let jp = null;
+            try {
+              const rp = await fetch('https://exdjzbfinppzatjyimxn.supabase.co/functions/v1/api/bs/permisos?forceFunctionRegion=sa-east-1', { headers: { Authorization: 'Bearer ' + rcSB.token } });
+              jp = await rp.json();
+            } catch (ePm) { jp = null; }
+            const fuente = String((jp && jp.fuente) || '');
+            if (jp && jp.success && fuente === 'rrll:sin-acceso') {
+              data = { ok: false, message: 'Tu usuario no tiene acceso a Bienestar Social. Solicítalo al administrador.' };
+            } else if (jp && jp.success && fuente === 'rrll') {
+              const ru = rcSB.user || {}, rolRL = String(ru.rol || ''), adm = jp.esAdmin === true || String(ru.usuario || '').toLowerCase() === 'jtimoteo';
+              const perm = {};
+              if (adm) ['quejas', 'accidentes', 'hostigamiento', 'subsidios', 'rendiciones', 'panel', 'estadisticas'].forEach(function (k) { perm[k] = true; });
+              Object.keys(jp.permisos || {}).forEach(function (k) { if (jp.permisos[k]) perm[k] = true; });
+              const rolBS = adm ? (rolRL || 'administrador') : (/admin|geren|coordinador|jef/i.test(rolRL) ? 'usuario' : (rolRL || 'usuario'));
+              data = { ok: true, user: { usuario: ru.usuario || usuario, nombre: ru.nombre || ru.usuario || usuario, rol: rolBS, permisos: perm, token: '', rl_token: rcSB.token },
+                       _extra: { rol_rrll: rolRL, esAdminBS: adm, sede: String(jp.sede || ''), permisosFuente: 'rrll', permisos_fuente: 'rrll', source: 'login-supabase' } };
+            } else {
+              usarGoogle = true;   /* usuario sin configurar en Acceso a Módulos o permisos sin respuesta: camino anterior */
+            }
+          } else if (rcSB && !rcSB.sinServidor) {
+            data = { ok: false, message: (rcSB.bloqueado ? (rcSB.error || 'Demasiados intentos. Espera unos minutos.') : 'Usuario o contraseña incorrectos') };
+          } else {
+            usarGoogle = true;
+          }
+        } else {
+          usarGoogle = true;
+        }
+
+        if (usarGoogle) {
         // GAS WebApp: usar text/plain para evitar CORS preflight
         const res = await fetch(BS_API_URL, {
           method: 'POST',
@@ -485,14 +526,14 @@
           })
         });
 
-        let data = await res.json();
+        data = await res.json();
 
         /* _BS_LOGIN_RL_V1 (20-oct-2026): si la clave propia de Bienestar no coincide (p. ej. el usuario la
            cambio en el Sistema RR.LL.), se valida con la contraseña del RR.LL. (Azure) y se reintenta con
            ese login firmado. Bienestar decide los permisos con su hoja Usuarios, como siempre. */
         if (!(data && data.ok) && window.rlLoginComun) {
           try {
-            const rc = await window.rlLoginComun(usuario, password);
+            const rc = (rcSB && rcSB.ok && rcSB.token) ? rcSB : await window.rlLoginComun(usuario, password);
             if (rc && rc.ok && rc.token) {
               const res2 = await fetch(BS_API_URL, {
                 method: 'POST',
@@ -504,6 +545,7 @@
             }
           } catch (eRL) { console.warn('[_BS_LOGIN_RL_V1]', eRL); }
         }
+        }
 
         if (data.ok) {
           try { localStorage.setItem('bs_ultimo_usuario', usuario); } catch(e) {}
@@ -514,7 +556,8 @@
             permisos: data.user.permisos,
             token: data.user.token || data.token || '',
             rl_token: data.user.rl_token || '',   /* _BS_AZURE_SESION_V1 (25-oct): sesion de RR.LL. para consultar Azure (busqueda de trabajadores) */
-            loginAt: new Date().toISOString()
+            loginAt: new Date().toISOString(),
+            ...(data._extra || {})   /* _BS_LOGIN_SUPABASE_V1 */
           }));
           mostrarBienvenida(data.user.nombre || data.user.usuario);
           setTimeout(function() { window.location.href = 'portal.html'; }, 1400);
