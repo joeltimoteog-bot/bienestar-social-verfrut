@@ -250,7 +250,7 @@
   async function seguro(fnDatos, btn) {
     var t0 = btn ? btn.innerHTML : '';
     try { if (btn) { btn.disabled = true; btn.innerHTML = '⏳ Generando PDF…'; } await exportar(fnDatos()); }
-    catch (e) { console.error('[_BS_PDF_GERENCIAL_V1]', e); alert('No se pudo generar el PDF: ' + (e && e.message ? e.message : e) + '\nRevisa tu conexión e inténtalo de nuevo.'); }
+    catch (e) { console.error('[_BS_PDF_GERENCIAL_V1]', e); rlAvisar('No se pudo generar el PDF: ' + (e && e.message ? e.message : e) + '\nRevisa tu conexión e inténtalo de nuevo.'); }
     finally { if (btn) { btn.disabled = false; btn.innerHTML = t0; } }
   }
 

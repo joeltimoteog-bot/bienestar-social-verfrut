@@ -158,7 +158,7 @@
       if (!id) return appAlert('Este registro no tiene ID; numéralo en la hoja para poder anularlo.');
       sede = String(sede || 'PIURA').toUpperCase();
       if (!(await appConfirm('¿Anular el registro #' + id + ' de ' + sede + '? No se elimina: queda marcado como ANULADO y sale de la vista.'))) return;
-      var motivo = window.prompt('Motivo de la anulación (obligatorio):') || '';
+      var motivo = (await rlPedir('Motivo de la anulación (obligatorio):')) || '';
       if (!motivo.trim()) return appAlert('Debes indicar un motivo para anular.');
       try {
         const res = await api('bs_anularRegistro', { usuario: user.usuario, modulo: 'hostigamiento', sede: sede, id: parseInt(id), motivo: motivo.trim() });

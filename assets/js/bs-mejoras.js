@@ -269,7 +269,7 @@
         try { if (a) a.textContent = d.nombre || 'evidencia'; } catch (e2) {}
         return;
       }
-      if (d && !d.ok && d.__http === 403) { alert('No se pudo abrir: ' + d.message); try { if (a) a.textContent = 'evidencia'; } catch (e3) {} return; }
+      if (d && !d.ok && d.__http === 403) { rlAvisar('No se pudo abrir: ' + d.message); try { if (a) a.textContent = 'evidencia'; } catch (e3) {} return; }
       bsmVerEvidGoogle_(id, a);   /* histórico de Drive o fuente aún en Google */
     });
     return false;
@@ -279,7 +279,7 @@
       method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ action: 'bs_verDocumento', token: window.bsToken(), id: id })
     }).then(function (r) { return r.json(); }).then(function (d) {
-      if (!d || !d.ok) { alert('No se pudo abrir: ' + ((d && d.message) || 'error')); return; }
+      if (!d || !d.ok) { rlAvisar('No se pudo abrir: ' + ((d && d.message) || 'error')); return; }
       var bin = atob(d.base64), arr = new Uint8Array(bin.length);
       for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
       var blob = new Blob([arr], { type: d.mime || 'application/octet-stream' });
@@ -288,7 +288,7 @@
       if (!w) { var l = document.createElement('a'); l.href = url; l.download = d.nombre || 'evidencia'; l.click(); }
       try { if (a) a.textContent = d.nombre || 'evidencia'; } catch (e2) {}
       setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
-    }).catch(function (e) { alert('Error al abrir la evidencia: ' + e.message); });
+    }).catch(function (e) { rlAvisar('Error al abrir la evidencia: ' + e.message); });
   }
 
   /* ---------- estilos compartidos ---------- */
@@ -577,8 +577,8 @@
     if (medio === 'whatsapp') window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
     else if (medio === 'correo') location.href = 'mailto:?subject=' + encodeURIComponent('🚨 Reporte de Atrasos · ' + document.title) + '&body=' + encodeURIComponent(txt.replace(/\*/g, ''));
     else (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(txt) : Promise.reject())
-      .then(function () { alert('📋 Reporte copiado al portapapeles.'); })
-      .catch(function () { window.prompt('Copia el reporte:', txt); });
+      .then(function () { rlAvisar('📋 Reporte copiado al portapapeles.'); })
+      .catch(function () { rlPedir('Copia el reporte:', txt); });
   }
 
   /* ============ 3) TABLAS: búsqueda + orden + paginación ============ */

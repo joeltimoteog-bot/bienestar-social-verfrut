@@ -151,7 +151,7 @@
     var P = periodo(), L = ['📊 PANEL GERENCIAL · BIENESTAR SOCIAL', 'Periodo: ' + P.txt + (S.F.empresa ? ' · ' + S.F.empresa : ' · todas las empresas'), ''];
     (S.K || []).forEach(function (k) { L.push('• ' + k.l + ': ' + k.v + ' — ' + String(k.d || '').replace(/<[^>]+>/g, '')); });
     L.push('', 'Alertas: ' + n0(S.alertas.length), 'Fuente: ' + (S.D && S.D.origen) + ' · ' + new Date().toLocaleString('es-PE'));
-    var t = L.join('\n'); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { if (window.showToast) showToast('Resumen copiado'); else alert('Resumen copiado'); }, function () { window.prompt('Copia el resumen:', t); });
+    var t = L.join('\n'); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { if (window.showToast) showToast('Resumen copiado'); else rlAvisar('Resumen copiado'); }, function () { rlPedir('Copia el resumen:', t); });
     BSDatos.evento('EXPORTAR', 'Panel', 'Resumen copiado · ' + P.txt);
   }
   function pdf() {

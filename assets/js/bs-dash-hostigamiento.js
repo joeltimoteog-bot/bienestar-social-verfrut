@@ -169,7 +169,7 @@ window.BSDashHostigamiento = (function () {
     var s1 = document.createElement('script');
     s1.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';
     s1.onload = loadDL;
-    s1.onerror = function () { alert('No se pudo cargar la librería de gráficos. Verifica tu conexión.'); };
+    s1.onerror = function () { rlAvisar('No se pudo cargar la librería de gráficos. Verifica tu conexión.'); };
     document.head.appendChild(s1);
   }
   function DL() { return window.ChartDataLabels ? [window.ChartDataLabels] : []; }
@@ -948,7 +948,7 @@ window.BSDashHostigamiento = (function () {
     var s = document.createElement('script');
     s.src = 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js';
     s.onload = function () { cb(); };
-    s.onerror = function () { alert('No se pudo cargar el generador de PDF. Verifica tu conexión.'); };
+    s.onerror = function () { rlAvisar('No se pudo cargar el generador de PDF. Verifica tu conexión.'); };
     document.head.appendChild(s);
   }
   /* Canvas de Chart.js -> PNG con fondo sólido (el PDF no admite transparencia bonita) */
@@ -966,7 +966,7 @@ window.BSDashHostigamiento = (function () {
 
   function exportarPDF() {
     if (!cmpMontado || !document.getElementById('bsdhCmpOverlay').classList.contains('on')) {
-      return alert('Abre primero el comparativo Piura vs Olmos.');
+      return rlAvisar('Abre primero el comparativo Piura vs Olmos.');
     }
     ensureJsPDF(function () {
       var jsPDF = window.jspdf.jsPDF;

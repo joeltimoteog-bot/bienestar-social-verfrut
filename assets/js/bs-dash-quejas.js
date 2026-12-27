@@ -72,7 +72,7 @@ window.BSDashQuejas = (function () {
     var s1 = document.createElement('script');
     s1.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';
     s1.onload = loadDL;
-    s1.onerror = function () { alert('No se pudo cargar la librería de gráficos. Verifica tu conexión.'); };
+    s1.onerror = function () { rlAvisar('No se pudo cargar la librería de gráficos. Verifica tu conexión.'); };
     document.head.appendChild(s1);
   }
   function DL() { return window.ChartDataLabels ? [window.ChartDataLabels] : []; }

@@ -276,7 +276,7 @@
     (S.kpis || []).forEach(function (k) { L.push('• ' + k.l + ': ' + k.v + (k.d ? ' (' + k.d.replace(/<[^>]+>/g, '') + ')' : '')); });
     L.push('', 'Fuente: ' + (S.origen || 'Supabase') + ' · ' + new Date().toLocaleString('es-PE'));
     var t = L.join('\n');
-    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { aviso('Resumen copiado'); }, function () { window.prompt('Copia el resumen:', t); });
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { aviso('Resumen copiado'); }, function () { rlPedir('Copia el resumen:', t); });
   }
   function aviso(m) { if (window.mostrarToast) return mostrarToast(m); if (window.showToast) return showToast(m); console.log(m); }
   function pdf(key) {

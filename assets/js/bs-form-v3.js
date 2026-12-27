@@ -121,14 +121,21 @@
     var ov = Array.prototype.find.call(document.querySelectorAll('.bs-modal-overlay'), function (o) { return o.__f3open; });
     if (!ov) return;
     var modal = ov.querySelector('.bs-modal');
-    if (modal && modal.__f3dirty && !confirmarDescartar()) { e.stopImmediatePropagation(); e.preventDefault(); return; }
+    if (modal && modal.__f3dirty) {   /* _MENSAJES_RL_V1: se pregunta con la ventana del sistema y, si acepta, se cierra */
+      e.stopImmediatePropagation(); e.preventDefault();
+      confirmarDescartar().then(function (ok) { if (!ok) return; modal.__f3dirty = false; var x2 = modal.querySelector('.bs-modal-close'); if (x2) x2.click(); });
+      return;
+    }
     var x = modal && modal.querySelector('.bs-modal-close'); if (x) x.click();
   }, true);
   document.addEventListener('click', function (e) {
     var x = e.target.closest('.bs-modal-close'); if (!x) return;
     var modal = x.closest('.bs-modal');
-    if (modal && modal.__f3dirty && !confirmarDescartar()) { e.stopImmediatePropagation(); e.preventDefault(); }
+    if (modal && modal.__f3dirty) {   /* _MENSAJES_RL_V1 */
+      e.stopImmediatePropagation(); e.preventDefault();
+      confirmarDescartar().then(function (ok) { if (ok) { modal.__f3dirty = false; x.click(); } });
+    }
     else if (modal) modal.__f3dirty = false;
   }, true);
-  function confirmarDescartar() { return window.confirm('Tienes cambios sin guardar. ¿Cerrar de todos modos?'); }
+  function confirmarDescartar() { return rlConfirmar('Tienes cambios sin guardar. ¿Cerrar de todos modos?'); }
 })();

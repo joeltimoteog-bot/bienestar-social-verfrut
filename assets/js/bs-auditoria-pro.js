@@ -193,7 +193,7 @@
       V.map(function (x, i) { return '<tr><td>' + (i + 1) + '</td><td>' + esc(fmtF(x.fecha)) + '</td><td>' + esc(x.usuario) + '</td><td>' + esc(x.accion) + '</td><td>' + esc(x.modulo) + '</td><td>' + esc(x.registro || '—') + '</td><td>' + esc(x.detalle) + '</td></tr>'; }).join('') + '</tbody></table>' +
       '<div class="ft"><div>Verificación de integridad · SHA-256 de los ' + n0(S.vista.length) + ' eventos listados:<div class="hash">' + h + '</div></div><div>' + f + '</div></div>' +
       '<script>window.onload=function(){setTimeout(function(){window.print();},300);};<\/script></body></html>';
-    var w = window.open('', '_blank'); if (!w) { alert('El navegador bloqueó la ventana del informe. Permite ventanas emergentes para este sitio.'); return; }
+    var w = window.open('', '_blank'); if (!w) { rlAvisar('El navegador bloqueó la ventana del informe. Permite ventanas emergentes para este sitio.'); return; }
     w.document.open(); w.document.write(html); w.document.close();
     BSDatos.evento('EXPORTAR', 'Auditoría', 'PDF ' + f + ' · ' + S.vista.length + ' eventos');
   }

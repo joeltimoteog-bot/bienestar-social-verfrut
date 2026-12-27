@@ -386,11 +386,11 @@
     }
 
     function enviarReporteAtrasos(medio){
-      if(!ATRASOS.length){ (window.appAlert||alert)('No hay atrasos que reportar. ✅'); return; }
+      if(!ATRASOS.length){ rlAvisar('No hay atrasos que reportar. ✅'); return; }
       var txt = textoReporteAtrasos();
       if(medio==='whatsapp'){ window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank'); }
       else if(medio==='correo'){ var asunto = '🚨 Reporte de Atrasos · Bienestar Social · ' + new Date().toLocaleDateString('es-PE'); window.location.href = 'mailto:?subject=' + encodeURIComponent(asunto) + '&body=' + encodeURIComponent(txt.replace(/\*/g,'')); }
-      else { (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function(){ (window.appAlert||alert)('📋 Reporte copiado al portapapeles.'); }).catch(function(){ window.prompt('Copia el reporte:', txt); }); }
+      else { (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function(){ rlAvisar('📋 Reporte copiado al portapapeles.'); }).catch(function(){ rlPedir('Copia el reporte:', txt); }); }
     }
     cargarAtrasos();
 
