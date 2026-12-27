@@ -75,7 +75,7 @@
   /* _BS_GESTION_SOCIAL_V1: permisos según "Acceso a Módulos" del Sistema RR.LL. (GET bs/permisos). null si no se pudo consultar. */
   window.bsPermisosRL = async function () { var r = await edge('permisos', 'GET'); return (r === CAE_A_GOOGLE || !r || !r.ok) ? null : r; };
   /* _BS_RESUMEN_SUPABASE_V1 (15-nov-2026): KPIs (dashboard) y alertas legales (alertas) del portal desde Supabase. null si no se pudo. */
-  window.bsResumenRL = async function (que) { var r = await edge(que === 'alertas' ? 'alertas' : 'dashboard', 'GET'); return (r === CAE_A_GOOGLE || !r || !r.ok) ? null : r; };
+  window.bsResumenRL = async function (que) { var r = await edge(que === 'alertas' ? 'alertas' : que === 'casos_contrato' ? 'casos_contrato' : 'dashboard', 'GET');   /* _BS_CASOS_CONTRATO_V1 (26-dic-2026) */ return (r === CAE_A_GOOGLE || !r || !r.ok) ? null : r; };
 
   async function edge(ruta, metodo, cuerpo, query) {
     var tk = token(); if (!tk) return CAE_A_GOOGLE;            /* sin sesión RR.LL. en este navegador: Google como siempre */
